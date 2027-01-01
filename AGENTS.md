@@ -24,8 +24,9 @@ Install the NGINX build dependencies first (see `README.md`).
 - Tests use the last built binary: run `make compile` before `make test`.
 - Rerunning `make bootstrap` over an existing `vendor/` should fail at the
   echo module clone; run `make clean` first.
-- `validate_address` does not check the header length before copying it into a
-  fixed buffer. Do not treat this code as hardened.
+- The custom header lookup in `extract_custom_header` compares only the
+  incoming header name's length, so a prefix of the configured name matches
+  (and the match is case-sensitive). Do not treat this code as hardened.
 
 ## Maintaining agent instructions
 
