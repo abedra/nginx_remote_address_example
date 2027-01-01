@@ -4,6 +4,7 @@ set -o nounset
 set -o errexit
 
 NGINX_VERSION=1.18.0
+TEST_NGINX_VERSION=v0.30
 
 DIR=$(pwd)
 BUILDDIR=$DIR/build
@@ -28,6 +29,12 @@ clean () {
 clone_echo_module () {
     pushd vendor > /dev/null 2>&1
     git clone "https://github.com/openresty/echo-nginx-module" > /dev/null 2>&1
+    popd
+}
+
+clone_test_nginx () {
+    pushd vendor > /dev/null 2>&1
+    git clone --depth 1 --branch "$TEST_NGINX_VERSION" "https://github.com/openresty/test-nginx" > /dev/null
     popd
 }
 
@@ -85,5 +92,6 @@ if [[ "$#" -eq 1 ]]; then
 else
     setup_local_directories
     clone_echo_module
+    clone_test_nginx
     install_nginx
 fi

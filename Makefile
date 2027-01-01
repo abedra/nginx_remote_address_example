@@ -1,4 +1,5 @@
 export PATH := $(shell pwd)/build/nginx/sbin:$(PATH)
+export PERL5LIB := $(shell pwd)/vendor/test-nginx/lib:$(PERL5LIB)
 
 default: compile
 

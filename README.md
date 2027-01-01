@@ -26,10 +26,18 @@ NGINX modules can be compiled statically and included into the final `nginx` bin
 
 ## Test Suite
 
-A testing library has been developed to help test how NGINX will act with specific configuration options. This library can be used to test a vanilla NGINX install with your configuration to verify that you have configured it properly, or it can be used to test custom modules. You will need to have some version of [CPAN](https://www.cpan.org/) installed. I recommend [cpanm](https://github.com/miyagawa/cpanminus) to avoid the overhead of traditional cpan and make CI a little easier to setup. You will need to install the following dependencies to run the tests:
+A testing library has been developed to help test how NGINX will act with specific configuration options. This library can be used to test a vanilla NGINX install with your configuration to verify that you have configured it properly, or it can be used to test custom modules. You will need to have some version of [CPAN](https://www.cpan.org/) installed. I recommend [cpanm](https://github.com/miyagawa/cpanminus) to avoid the overhead of traditional cpan and make CI a little easier to setup. The library is [Test::Nginx](https://github.com/openresty/test-nginx), and its version has to match the version of NGINX. The working pair for this project is NGINX 1.18.0 and `Test::Nginx` v0.30. There's no need to install it yourself: `make bootstrap` fetches v0.30 into `vendor/test-nginx`, and `make test` uses that copy, even if another one is installed. Running `prove` directly does not. Don't use a newer release here, since v0.31 and later start NGINX with the `-e` option, which NGINX 1.18.0 rejects. If you bootstrapped your checkout before `Test::Nginx` was pinned, run `make clean` and then `make bootstrap`.
+
+You will still need to install the Perl modules that `Test::Nginx` depends on. On Debian or Ubuntu you can use the OS packages:
 
 ```sh
-cpanm -S install Test::Nginx Test::Nginx::Socket
+sudo apt-get install libtest-base-perl libtext-diff-perl libtest-longstring-perl libwww-perl libipc-run-perl liburi-perl liblist-moreutils-perl
+```
+
+Or you can install them with `cpanm`:
+
+```sh
+cpanm -S install Test::Base Text::Diff Test::LongString LWP::UserAgent HTTP::Response IPC::Run URI::Escape List::MoreUtils
 ```
 
 With this foundation, we can actually test drive our module from start to finish. This may seem like a trivial concept, but considering we are writing C code that plugs into a very large ecosystem, this is an absolute game changer. Let's create our first test:
