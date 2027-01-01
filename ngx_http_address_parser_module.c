@@ -40,7 +40,8 @@ static address_status extract_custom_header(ngx_http_request_t *r, ngx_str_t *cu
       i = 0;
     }  
 
-    if (ngx_strncmp(headers[i].key.data, custom_header->data, headers[i].key.len) == 0) {
+    if (headers[i].key.len == custom_header->len
+        && ngx_strncasecmp(headers[i].key.data, custom_header->data, custom_header->len) == 0) {
       if (validate_address(&headers[i].value) == ADDRESS_OK) {
         address->len = headers[i].value.len;
         address->data = ngx_pnalloc(r->pool, address->len);
