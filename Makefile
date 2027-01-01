@@ -1,10 +1,11 @@
 export PATH := $(shell pwd)/build/nginx/sbin:$(PATH)
-export PERL5LIB := $(shell pwd)/vendor/test-nginx/lib:$(PERL5LIB)
 
 default: compile
 
 test:
-	prove t/*.t
+	@test -f $(CURDIR)/vendor/test-nginx/lib/Test/Nginx/Util.pm || \
+		{ echo "Pinned Test::Nginx not found in vendor/test-nginx. Run: make clean && make bootstrap" >&2; exit 1; }
+	prove -I$(CURDIR)/vendor/test-nginx/lib t/*.t
 
 compile:
 	script/bootstrap compile
