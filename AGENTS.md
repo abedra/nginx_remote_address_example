@@ -15,8 +15,12 @@ Install the NGINX build dependencies first (see `README.md`).
 
 - `make bootstrap`: first-time setup (needs network); `make clean` removes it
 - `make compile`: rebuild after source changes
-- `make test`: runs `prove t/*.t`; needs
-  `cpanm -S install Test::Nginx Test::Nginx::Socket`
+- `make test`: runs `prove t/*.t` with `Test::Nginx` v0.30, the release that
+  works with NGINX 1.18.0 (v0.31+ passes `-e`). `make bootstrap` fetches it into
+  `vendor/test-nginx`; running `prove` directly does not use it. Older checkouts
+  need `make clean && make bootstrap`. Install the Perl modules it needs first:
+  Test::Base, Text::Diff, Test::LongString, LWP::UserAgent, HTTP::Response,
+  IPC::Run, URI::Escape, List::MoreUtils (Debian packages in `README.md`)
 - `make start`, `make reload`, `make stop`: control the local server
 
 ## Pitfalls
