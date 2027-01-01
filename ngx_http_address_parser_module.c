@@ -11,6 +11,10 @@ ngx_str_t derived_address_variable_name = ngx_string("derived_address");
 ngx_module_t ngx_http_address_parser_module;
 
 static address_status validate_address(ngx_str_t *address) {
+  if (address->len >= INET6_ADDRSTRLEN) {
+    return ADDRESS_INVALID;
+  }
+
   char terminated_comparator[INET6_ADDRSTRLEN] = {'\0'};
   memcpy(terminated_comparator, address->data, address->len);
   unsigned char ipv4[sizeof(struct in_addr)];

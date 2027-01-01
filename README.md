@@ -242,6 +242,11 @@ X-Forwarded-For: not an IP address
 Currently, this will fail with a response code of `200`, and set the value of the `X-Derived-Address` to `not`. That's less than desirable, so let's put something in place to halt the request and return a `400` if the extracted value is not a valid IP address.
 
 ```c
+if (address.len >= INET6_ADDRSTRLEN) {
+  ngx_log_error(NGX_LOG_ERR, r->connection->log, 0, "%V is not a valid IP address", &address);
+  return NGX_HTTP_BAD_REQUEST;
+}
+
 char terminated_comparator[INET6_ADDRSTRLEN] = {'\0'};
 memcpy(terminated_comparator, address.data, address.len);
 unsigned char ipv4[sizeof(struct in_addr)];
@@ -438,6 +443,10 @@ So far there's been a general resistence to refactoring and almost all of the ha
 
 ```c
 static address_status validate_address(ngx_str_t *address) {
+  if (address->len >= INET6_ADDRSTRLEN) {
+    return ADDRESS_INVALID;
+  }
+
   char terminated_comparator[INET6_ADDRSTRLEN] = {'\0'};
   memcpy(terminated_comparator, address->data, address->len);
   unsigned char ipv4[sizeof(struct in_addr)];

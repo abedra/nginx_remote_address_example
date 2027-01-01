@@ -180,3 +180,142 @@ X-Parser-Test-IP: 2.2.2.2
 --- error_code: 200
 --- response_headers
 X-Derived-Address: 2.2.2.2
+
+=== TEST 12: Module enabled, custom header configured, custom header one byte too long
+--- config
+location = /t {
+  address_parser on;
+  address_parser_custom_header "X-Parser-Test-IP";
+  if ($derived_address = '') {
+    return 400;
+  }
+  add_header X-Derived-Address $derived_address;
+  echo 'test';
+}
+--- request
+GET /t
+--- more_headers eval
+"X-Parser-Test-IP: ffff:ffff:ffff:ffff:ffff:ffff:255.255.255.255f"
+--- error_code: 400
+--- response_headers
+!X-Derived-Address
+--- error_log
+is not a valid IP address
+
+=== TEST 13: Module enabled, custom header configured, custom header very long value
+--- config
+location = /t {
+  address_parser on;
+  address_parser_custom_header "X-Parser-Test-IP";
+  if ($derived_address = '') {
+    return 400;
+  }
+  add_header X-Derived-Address $derived_address;
+  echo 'test';
+}
+--- request
+GET /t
+--- more_headers eval
+"X-Parser-Test-IP: " . "f" x 4000
+--- error_code: 400
+--- response_headers
+!X-Derived-Address
+--- error_log
+is not a valid IP address
+
+=== TEST 14: Module enabled, custom header configured, custom header longest address
+--- config
+location = /t {
+  address_parser on;
+  address_parser_custom_header "X-Parser-Test-IP";
+  if ($derived_address = '') {
+    return 400;
+  }
+  add_header X-Derived-Address $derived_address;
+  echo 'test';
+}
+--- request
+GET /t
+--- more_headers eval
+"X-Parser-Test-IP: ffff:ffff:ffff:ffff:ffff:ffff:255.255.255.255"
+--- error_code: 200
+--- response_headers
+X-Derived-Address: ffff:ffff:ffff:ffff:ffff:ffff:255.255.255.255
+
+=== TEST 15: Module enabled, XFF provided, one byte too long
+--- config
+location = /t {
+  address_parser on;
+  if ($derived_address = '') {
+    return 400;
+  }
+  add_header X-Derived-Address $derived_address;
+  echo 'test';
+}
+--- request
+GET /t
+--- more_headers eval
+"X-Forwarded-For: ffff:ffff:ffff:ffff:ffff:ffff:255.255.255.255f"
+--- error_code: 400
+--- response_headers
+!X-Derived-Address
+--- error_log
+is not a valid IP address
+
+=== TEST 16: Module enabled, XFF provided, very long value
+--- config
+location = /t {
+  address_parser on;
+  if ($derived_address = '') {
+    return 400;
+  }
+  add_header X-Derived-Address $derived_address;
+  echo 'test';
+}
+--- request
+GET /t
+--- more_headers eval
+"X-Forwarded-For: " . "f" x 4000
+--- error_code: 400
+--- response_headers
+!X-Derived-Address
+# NGINX truncates error log lines at 2048 bytes, which cuts off the end of the
+# message, so match the rejected value at the start of it instead.
+--- error_log eval
+qr/\[error\] .*?: \*\d+ f{1000}/
+
+=== TEST 17: Module enabled, XFF provided, longest address
+--- config
+location = /t {
+  address_parser on;
+  if ($derived_address = '') {
+    return 400;
+  }
+  add_header X-Derived-Address $derived_address;
+  echo 'test';
+}
+--- request
+GET /t
+--- more_headers eval
+"X-Forwarded-For: ffff:ffff:ffff:ffff:ffff:ffff:255.255.255.255"
+--- error_code: 200
+--- response_headers
+X-Derived-Address: ffff:ffff:ffff:ffff:ffff:ffff:255.255.255.255
+
+=== TEST 18: Module enabled, XFF provided, short address followed by very long value
+--- config
+location = /t {
+  address_parser on;
+  if ($derived_address = '') {
+    return 400;
+  }
+  add_header X-Derived-Address $derived_address;
+  echo 'test';
+}
+--- request
+GET /t
+--- more_headers eval
+"X-Forwarded-For: 1.1.1.1, " . "f" x 4000
+--- error_code: 200
+--- response_headers
+X-Derived-Address: 1.1.1.1
