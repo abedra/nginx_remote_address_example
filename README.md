@@ -390,7 +390,8 @@ for (ngx_uint_t i = 0; ; i++) {
     i = 0;
   }
 
-  if (ngx_strncmp(headers[i].key.data, loc_conf->header.data, headers[i].key.len) == 0) {
+  if (headers[i].key.len == loc_conf->header.len
+      && ngx_strncasecmp(headers[i].key.data, loc_conf->header.data, loc_conf->header.len) == 0) {
     custom_address_header = &headers[i];
   }
 }
@@ -401,7 +402,7 @@ if (custom_address_header != NULL) {
 }
 ```
 
-This brute force search is expensive, but not horribly so. We could optimize it by hashing the header name provided and comparing the hashed values instead of the header name strings, but for the sake of this conversation this is sufficient to get us to our desired end state. If the header is found in the request, set the `X-Derived-Address` header to its value. This assumes that the value in the custom header will only ever be a single value. If your custom header is a collection of addresses, you will need to adjust accordingly. Our newest test will now pass, but there are several more tests to write that will prove the existence of a few bugs. First, let's test the condition that the directive is configured but no header is provided:
+We require the lengths to be equal, otherwise a client could send a prefix of the configured name and choose its own address, and we ignore case because HTTP header names are case-insensitive. This brute force search is expensive, but not horribly so. We could optimize it by hashing the header name provided and comparing the hashed values instead of the header name strings, but for the sake of this conversation this is sufficient to get us to our desired end state. If the header is found in the request, set the `X-Derived-Address` header to its value. This assumes that the value in the custom header will only ever be a single value. If your custom header is a collection of addresses, you will need to adjust accordingly. Our newest test will now pass, but there are several more tests to write that will prove the existence of a few bugs. First, let's test the condition that the directive is configured but no header is provided:
 
 ```fundamental
 === TEST 9: Module enabled, custom header configured, custom header not provided
